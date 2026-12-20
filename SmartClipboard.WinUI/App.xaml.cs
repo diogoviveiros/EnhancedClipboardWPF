@@ -1,0 +1,150 @@
+using CommunityToolkit.Mvvm.Input;
+using H.NotifyIcon;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media.Imaging;
+using SmartClipboard.Core;
+using SmartClipboard.WinUI.Services;
+
+namespace SmartClipboard.WinUI;
+
+/// <summary>
+/// Unpackaged, elevated application shell: single-instance guard, DI container,
+/// system tray lifecycle, global hotkey registration, and startup conflict reporting.
+/// Starts minimized to the tray with no taskbar window.
+/// </summary>
+public partial class App : Application
+{
+    public static IServiceProvider Services { get; private set; } = null!;
+
+    private SingleInstanceGuard? _instanceGuard;
+    private TaskbarIcon? _trayIcon;
+    private GlobalHotkeyService? _hotkeys;
+    private FloatingToastService? _toasts;
+    private AppSettings _settings = AppSettings.Default;
+
+    public App()
+    {
+        InitializeComponent();
+    }
+
+    protected override void OnLaunched(LaunchActivatedEventArgs args)
+    {
+        // No window is created here: SmartClipboard lives in the system tray.
+        _instanceGuard = new SingleInstanceGuard();
+        if (!_instanceGuard.IsFirstInstance)
+        {
+            _instanceGuard.RedirectLaunchToRunningInstance();
+            Exit();
+            return;
+        }
+
+        Services = ConfigureServices();
+        _settings = Services.GetRequiredService<SettingsStore>().Load();
+        _hotkeys = Services.GetRequiredService<GlobalHotkeyService>();
+        _toasts = Services.GetRequiredService<FloatingToastService>();
+        _hotkeys.HotkeyPressed += OnHotkeyPressed;
+
+        InitializeTrayIcon();
+        _instanceGuard.OnActivationFromSecondInstance(TogglePicker);
+        RegisterStartupHotkeys();
+    }
+
+    private static IServiceProvider ConfigureServices()
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton<SettingsStore>();
+        services.AddSingleton<StartupTaskService>();
+        services.AddSingleton<GlobalHotkeyService>();
+        services.AddSingleton<FloatingToastService>();
+        return services.BuildServiceProvider();
+    }
+
+    /// <summary>
+    /// Registers both configured hotkeys. Conflicts never crash the shell: every
+    /// non-conflicting hotkey still registers and a floating toast offers an
+    /// Open Settings action to rebind (global-hotkeys spec).
+    /// </summary>
+    private void RegisterStartupHotkeys()
+    {
+        var invokeResult = _hotkeys!.Register(HotkeyAction.InvokePicker, _settings.InvokePickerHotkey);
+        var captureResult = _hotkeys.Register(HotkeyAction.QuickCapture, _settings.QuickCaptureHotkey);
+
+        foreach (var (result, binding) in new[]
+                 {
+                     (invokeResult, _settings.InvokePickerHotkey),
+                     (captureResult, _settings.QuickCaptureHotkey),
+                 })
+        {
+            if (result.Status == HotkeyRegistrationStatus.Conflict)
+            {
+                _toasts!.Show(
+                    "Hotkey conflict",
+                    $"\"{binding}\" is already in use by another application. Open Settings to choose another shortcut.",
+                    new ToastAction("Open Settings", OpenSettings));
+            }
+        }
+    }
+
+    private void OnHotkeyPressed(HotkeyAction action)
+    {
+        switch (action)
+        {
+            case HotkeyAction.InvokePicker:
+                TogglePicker();
+                break;
+            case HotkeyAction.QuickCapture:
+                // TODO: Quick-Capture pipeline arrives with quick-capture-and-clipboard.
+                break;
+        }
+    }
+
+    private void InitializeTrayIcon()
+    {
+        _trayIcon = new TaskbarIcon
+        {
+            IconSource = new BitmapImage(new Uri("ms-appx:///Assets/tray-icon.png")),
+            ToolTipText = "SmartClipboard",
+            LeftClickCommand = new RelayCommand(TogglePicker),
+        };
+
+        var menu = new MenuFlyout();
+
+        var newTemplateItem = new MenuFlyoutItem { Text = "New Template" };
+        newTemplateItem.Click += (_, _) =>
+        {
+            // TODO: opens the dual-mode editor (dual-mode-template-editor change).
+        };
+
+        var settingsItem = new MenuFlyoutItem { Text = "Settings" };
+        settingsItem.Click += (_, _) => OpenSettings();
+
+        var exitItem = new MenuFlyoutItem { Text = "Exit" };
+        exitItem.Click += (_, _) => ExitApplication();
+
+        menu.Items.Add(newTemplateItem);
+        menu.Items.Add(settingsItem);
+        menu.Items.Add(exitItem);
+        _trayIcon.ContextMenu = menu;
+    }
+
+    private void TogglePicker()
+    {
+        // TODO: Template Picker flyout arrives with template-picker-flyout;
+        // second-instance activation and tray left-click both route here.
+    }
+
+    private void OpenSettings() => SettingsWindow.OpenOrCreate(Services);
+
+    /// <summary>Exit releases every OS resource: hotkeys, tray icon, toasts, windows.</summary>
+    private void ExitApplication()
+    {
+        _hotkeys?.Dispose();
+        _toasts?.CloseCurrent();
+        SettingsWindow.CloseIfOpen();
+        _trayIcon?.Dispose();
+        _instanceGuard?.Dispose();
+        Exit();
+    }
+}

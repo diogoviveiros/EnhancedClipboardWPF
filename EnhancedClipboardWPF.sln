@@ -5,6 +5,12 @@ VisualStudioVersion = 17.7.34221.43
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EnhancedClipboardWPF", "EnhancedClipboardWPF.csproj", "{AA4E2734-C174-4EA0-8F35-C9EE7D0EBDD6}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartClipboard.Core", "SmartClipboard.Core\SmartClipboard.Core.csproj", "{CB7B116A-490A-4C6A-9E70-19B54BDBA842}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartClipboard.Core.Tests", "SmartClipboard.Core.Tests\SmartClipboard.Core.Tests.csproj", "{44B20DD8-B77A-410F-950C-389F35DD7F13}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartClipboard.WinUI", "SmartClipboard.WinUI\SmartClipboard.WinUI.csproj", "{C9FFCFF6-F7E4-4C13-93DE-A3E756FE7F95}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +21,18 @@ Global
 		{AA4E2734-C174-4EA0-8F35-C9EE7D0EBDD6}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{AA4E2734-C174-4EA0-8F35-C9EE7D0EBDD6}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{AA4E2734-C174-4EA0-8F35-C9EE7D0EBDD6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CB7B116A-490A-4C6A-9E70-19B54BDBA842}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CB7B116A-490A-4C6A-9E70-19B54BDBA842}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CB7B116A-490A-4C6A-9E70-19B54BDBA842}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CB7B116A-490A-4C6A-9E70-19B54BDBA842}.Release|Any CPU.Build.0 = Release|Any CPU
+		{44B20DD8-B77A-410F-950C-389F35DD7F13}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{44B20DD8-B77A-410F-950C-389F35DD7F13}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{44B20DD8-B77A-410F-950C-389F35DD7F13}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{44B20DD8-B77A-410F-950C-389F35DD7F13}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C9FFCFF6-F7E4-4C13-93DE-A3E756FE7F95}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C9FFCFF6-F7E4-4C13-93DE-A3E756FE7F95}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C9FFCFF6-F7E4-4C13-93DE-A3E756FE7F95}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C9FFCFF6-F7E4-4C13-93DE-A3E756FE7F95}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

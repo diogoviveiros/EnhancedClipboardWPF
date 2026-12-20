@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Window
+    x:Class="SmartClipboard.WinUI.SettingsWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:SmartClipboard.WinUI.Controls"
+    xmlns:settings="using:CommunityToolkit.WinUI.Controls">
+    <!-- ThemeResource tokens only: the window follows Light/Dark/High Contrast automatically. -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="48" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid x:Name="AppTitleBar">
+            <TextBlock
+                Margin="16,0,0,0"
+                VerticalAlignment="Center"
+                Style="{ThemeResource CaptionTextBlockStyle}"
+                Text="SmartClipboard Settings" />
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" Padding="16,0,16,16">
+            <StackPanel MaxWidth="720" Spacing="4">
+                <InfoBar
+                    x:Name="ErrorBanner"
+                    Margin="0,0,0,8"
+                    IsOpen="False"
+                    Severity="Error" />
+
+                <TextBlock Style="{ThemeResource SubtitleTextBlockStyle}" Text="General" />
+                <settings:SettingsCard Description="Launch SmartClipboard with highest privileges when you sign in (Windows Task Scheduler, no UAC prompt).">
+                    <settings:SettingsCard.Header>
+                        <FontIcon Glyph="&#xE7E8;" />
+                    </settings:SettingsCard.Header>
+                    <ToggleSwitch x:Name="StartupToggle" />
+                </settings:SettingsCard>
+
+                <TextBlock
+                    Margin="0,12,0,4"
+                    Style="{ThemeResource SubtitleTextBlockStyle}"
+                    Text="Hotkeys" />
+                <settings:SettingsCard Header="Invoke Template Picker">
+                    <controls:HotkeyCaptureControl x:Name="InvokePickerCapture" />
+                </settings:SettingsCard>
+                <settings:SettingsCard Header="Quick-Capture">
+                    <controls:HotkeyCaptureControl x:Name="QuickCaptureCapture" />
+                </settings:SettingsCard>
+
+                <TextBlock
+                    Margin="0,12,0,4"
+                    Style="{ThemeResource SubtitleTextBlockStyle}"
+                    Text="Picker Positioning" />
+                <settings:SettingsCard Header="Template Picker anchor">
+                    <ComboBox x:Name="AnchorModeCombo" MinWidth="220" />
+                </settings:SettingsCard>
+
+                <TextBlock
+                    Margin="0,12,0,4"
+                    Style="{ThemeResource SubtitleTextBlockStyle}"
+                    Text="Clipboard Preservation" />
+                <settings:SettingsCard Description="Snapshot the clipboard before pasting and restore it so slow Electron/Office paste consumers finish reading first.">
+                    <settings:SettingsCard.Header>
+                        <FontIcon Glyph="&#xE77C;" />
+                    </settings:SettingsCard.Header>
+                    <ToggleSwitch x:Name="PreservationToggle" />
+                </settings:SettingsCard>
+                <settings:SettingsCard Description="Milliseconds to wait before restoring the preserved clipboard payload.">
+                    <settings:SettingsCard.Header>Restore delay</settings:SettingsCard.Header>
+                    <NumberBox
+                        x:Name="RestoreDelayBox"
+                        Minimum="100"
+                        Maximum="5000"
+                        SmallChange="50"
+                        LargeChange="100"
+                        SpinButtonPlacementMode="Inline" />
+                </settings:SettingsCard>
+
+                <TextBlock
+                    Margin="0,12,0,4"
+                    Style="{ThemeResource SubtitleTextBlockStyle}"
+                    Text="Data &amp; Migration" />
+                <settings:SettingsCard Description="Export or import portable template packs.">
+                    <settings:SettingsCard.Header>
+                        <FontIcon Glyph="&#xEDE5;" />
+                    </settings:SettingsCard.Header>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button x:Name="ExportButton" Content="Export…" />
+                        <Button x:Name="ImportButton" Content="Import…" />
+                    </StackPanel>
+                </settings:SettingsCard>
+                <settings:SettingsCard Description="Import templates from the legacy EnhancedClipboardWPF prototype.">
+                    <settings:SettingsCard.Header>
+                        <FontIcon Glyph="&#xE8B7;" />
+                    </settings:SettingsCard.Header>
+                    <Button x:Name="MigrateButton" Content="Migrate…" />
+                </settings:SettingsCard>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>

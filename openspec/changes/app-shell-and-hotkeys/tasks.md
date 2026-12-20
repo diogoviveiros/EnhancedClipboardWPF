@@ -2,13 +2,13 @@
 
 ## 1. Solution Scaffolding & Project Setup
 
-- [ ] 1.1 Create `SmartClipboard.Core` (`net8.0`), `SmartClipboard.Core.Tests` (`net8.0`, xUnit), and `SmartClipboard.WinUI` (`net8.0-windows10.0.19041.0`, `WindowsPackageType=None`, `UseWinUI=true`) alongside `EnhancedClipboardWPF` and add them to the solution; verify `dotnet build SmartClipboard.Core.Tests` succeeds.
+- [x] 1.1 Create `SmartClipboard.Core` (`net8.0`), `SmartClipboard.Core.Tests` (`net8.0`, xUnit), and `SmartClipboard.WinUI` (`net8.0-windows10.0.19041.0`, `WindowsPackageType=None`, `UseWinUI=true`) alongside `EnhancedClipboardWPF` and add them to the solution; verify `dotnet build SmartClipboard.Core.Tests` succeeds.
 - [ ] 1.2 Add NuGet packages (`Microsoft.WindowsAppSDK`, `CommunityToolkit.Mvvm`, `CommunityToolkit.WinUI.Controls`, `WinUIEx`, `H.NotifyIcon.WinUI`, `Microsoft.Extensions.DependencyInjection`) and `app.manifest` with `requireAdministrator` and PerMonitorV2 DPI awareness; verify `SmartClipboard.WinUI` restores and builds cleanly on Windows.
 
 ## 2. Settings Store & Models (`SmartClipboard.Core`)
 
-- [ ] 2.1 Implement `AppSettings` model (hotkeys defaulting to `Win + Alt + V` and `Win + Alt + C`, startup flag, positioning mode, clipboard preservation toggle + 450 ms default delay) and `SettingsStore` atomic JSON read/write to `%LocalAppData%\SmartClipboard\settings.json` with corrupt-file backup and default fallback; verify xUnit tests pass for load, save, atomic replace, and corrupt JSON recovery.
-- [ ] 2.2 Implement hotkey combination validation in `SmartClipboard.Core` (requiring at least one modifier + virtual key and rejecting identical Invoke/Capture bindings); verify xUnit tests cover valid bindings, modifier-less rejections, and duplicate binding rejections.
+- [x] 2.1 Implement `AppSettings` model (hotkeys defaulting to `Win + Alt + V` and `Win + Alt + C`, startup flag, positioning mode, clipboard preservation toggle + 450 ms default delay) and `SettingsStore` atomic JSON read/write to `%LocalAppData%\SmartClipboard\settings.json` with corrupt-file backup and default fallback; verify xUnit tests pass for load, save, atomic replace, and corrupt JSON recovery.
+- [x] 2.2 Implement hotkey combination validation in `SmartClipboard.Core` (requiring at least one modifier + virtual key and rejecting identical Invoke/Capture bindings); verify xUnit tests cover valid bindings, modifier-less rejections, and duplicate binding rejections.
 
 ## 3. Elevated Single-Instance Tray Lifecycle & Startup Registration
 
