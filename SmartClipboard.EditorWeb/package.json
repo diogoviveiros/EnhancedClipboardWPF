@@ -1,0 +1,28 @@
+{
+  "name": "smartclipboard.editorweb",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline TipTap/ProseMirror bundle for the SmartClipboard Template Editor (built output committed to SmartClipboard.WinUI/Assets/Editor).",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "verify": "node build.mjs && node verify-offline.mjs",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/extension-image": "^3.35.3",
+    "@tiptap/extension-link": "^3.35.3",
+    "@tiptap/extension-table": "^3.35.3",
+    "@tiptap/extension-text-align": "^3.35.3",
+    "@tiptap/extension-text-style": "^3.35.3",
+    "@tiptap/extension-underline": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3"
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.2",
+    "jsdom": "^27.4.0",
+    "vitest": "^3.2.4"
+  }
+}

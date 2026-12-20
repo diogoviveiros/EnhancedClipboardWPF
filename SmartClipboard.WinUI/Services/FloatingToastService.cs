@@ -1,3 +1,5 @@
+using WinUIEx;
+
 namespace SmartClipboard.WinUI.Services;
 
 /// <summary>A clickable action on a floating toast (e.g. Edit, Undo, Open Settings).</summary>

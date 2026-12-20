@@ -2,6 +2,7 @@ using Microsoft.UI.Input;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using SmartClipboard.Core;
+using Windows.System;
 
 namespace SmartClipboard.WinUI.Controls;
 
@@ -40,7 +41,7 @@ public sealed class HotkeyCaptureControl : Button
     private void UpdateContent(HotkeyBinding? binding) =>
         Content = _capturing ? "Press keys… (Esc to cancel)" : binding?.ToString() ?? "Set shortcut";
 
-    protected override void OnKeyDown(KeyEventArgs e)
+    protected override void OnKeyDown(KeyRoutedEventArgs e)
     {
         if (!_capturing)
         {
@@ -58,7 +59,7 @@ public sealed class HotkeyCaptureControl : Button
             return;
         }
 
-        var modifiers = MapModifiers(e.Modifiers);
+        var modifiers = CurrentModifiers();
         var keyName = KeyName(e.Key);
         if (modifiers == HotkeyModifiers.None || keyName is null)
         {
@@ -71,15 +72,22 @@ public sealed class HotkeyCaptureControl : Button
         BindingCaptured?.Invoke(binding);
     }
 
-    private static HotkeyModifiers MapModifiers(InputKeyboardModifiers modifiers)
+    /// <summary>
+    /// Live modifier state: WinUI's KeyRoutedEventArgs carries no modifier
+    /// flags, so each modifier key is polled via <see cref="InputKeyboardSource"/>.
+    /// </summary>
+    private static HotkeyModifiers CurrentModifiers()
     {
         var result = HotkeyModifiers.None;
-        if (modifiers.HasFlag(InputKeyboardModifiers.AltKey)) result |= HotkeyModifiers.Alt;
-        if (modifiers.HasFlag(InputKeyboardModifiers.ControlKey)) result |= HotkeyModifiers.Control;
-        if (modifiers.HasFlag(InputKeyboardModifiers.ShiftKey)) result |= HotkeyModifiers.Shift;
-        if (modifiers.HasFlag(InputKeyboardModifiers.WindowsKey)) result |= HotkeyModifiers.Win;
+        if (IsDown(VirtualKey.Menu)) result |= HotkeyModifiers.Alt;
+        if (IsDown(VirtualKey.Control)) result |= HotkeyModifiers.Control;
+        if (IsDown(VirtualKey.Shift)) result |= HotkeyModifiers.Shift;
+        if (IsDown(VirtualKey.LeftWindows) || IsDown(VirtualKey.RightWindows)) result |= HotkeyModifiers.Win;
         return result;
     }
+
+    private static bool IsDown(VirtualKey key) =>
+        InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down);
 
     /// <summary>Maps a physical key to a binding key name, or null for modifier keys.</summary>
     private static string? KeyName(VirtualKey key) => key switch

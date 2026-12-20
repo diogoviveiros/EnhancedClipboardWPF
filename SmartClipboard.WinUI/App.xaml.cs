@@ -5,6 +5,9 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
 using SmartClipboard.Core;
+using SmartClipboard.Core.Html;
+using SmartClipboard.Core.Storage;
+using SmartClipboard.Core.Templates;
 using SmartClipboard.WinUI.Services;
 
 namespace SmartClipboard.WinUI;
@@ -29,7 +32,7 @@ public partial class App : Application
         InitializeComponent();
     }
 
-    protected override void OnLaunched(LaunchActivatedEventArgs args)
+    protected override async void OnLaunched(LaunchActivatedEventArgs args)
     {
         // No window is created here: SmartClipboard lives in the system tray.
         _instanceGuard = new SingleInstanceGuard();
@@ -41,6 +44,7 @@ public partial class App : Application
         }
 
         Services = ConfigureServices();
+        await Services.GetRequiredService<ITemplateRepository>().InitializeAsync();
         _settings = Services.GetRequiredService<SettingsStore>().Load();
         _hotkeys = Services.GetRequiredService<GlobalHotkeyService>();
         _toasts = Services.GetRequiredService<FloatingToastService>();
@@ -55,6 +59,8 @@ public partial class App : Application
     {
         var services = new ServiceCollection();
         services.AddSingleton<SettingsStore>();
+        services.AddSingleton<ITemplateRepository, SqliteTemplateRepository>();
+        services.AddSingleton<HtmlSanitizationService>();
         services.AddSingleton<StartupTaskService>();
         services.AddSingleton<GlobalHotkeyService>();
         services.AddSingleton<FloatingToastService>();
@@ -112,10 +118,7 @@ public partial class App : Application
         var menu = new MenuFlyout();
 
         var newTemplateItem = new MenuFlyoutItem { Text = "New Template" };
-        newTemplateItem.Click += (_, _) =>
-        {
-            // TODO: opens the dual-mode editor (dual-mode-template-editor change).
-        };
+        newTemplateItem.Click += (_, _) => TemplateEditorWindow.OpenNew(Services);
 
         var settingsItem = new MenuFlyoutItem { Text = "Settings" };
         settingsItem.Click += (_, _) => OpenSettings();
@@ -126,7 +129,7 @@ public partial class App : Application
         menu.Items.Add(newTemplateItem);
         menu.Items.Add(settingsItem);
         menu.Items.Add(exitItem);
-        _trayIcon.ContextMenu = menu;
+        _trayIcon.ContextFlyout = menu;
     }
 
     private void TogglePicker()
@@ -143,6 +146,7 @@ public partial class App : Application
         _hotkeys?.Dispose();
         _toasts?.CloseCurrent();
         SettingsWindow.CloseIfOpen();
+        TemplateEditorWindow.CloseIfOpen();
         _trayIcon?.Dispose();
         _instanceGuard?.Dispose();
         Exit();

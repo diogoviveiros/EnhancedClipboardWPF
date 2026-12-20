@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using SmartClipboard.Core;
 using SmartClipboard.WinUI.Controls;
 using SmartClipboard.WinUI.Services;

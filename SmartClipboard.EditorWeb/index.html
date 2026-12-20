@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <!-- Strict CSP (design.md §1): everything must come from the virtual host;
+       'unsafe-inline' is only needed for ProseMirror inline style attributes. -->
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src https://editor.smartclipboard.local; style-src https://editor.smartclipboard.local 'unsafe-inline'; img-src data: https:;"
+  />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartClipboard Editor</title>
+  <link rel="stylesheet" href="./editor.css" />
+</head>
+<body>
+  <div id="editor" aria-label="Template editor canvas"></div>
+  <script src="./editor.bundle.js"></script>
+</body>
+</html>

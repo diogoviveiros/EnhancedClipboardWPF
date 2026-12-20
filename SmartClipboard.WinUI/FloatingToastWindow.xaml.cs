@@ -3,6 +3,8 @@ using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Windows.Graphics;
+using Microsoft.UI.Xaml.Media;
+using SmartClipboard.WinUI.Services;
 using WinUIEx;
 
 namespace SmartClipboard.WinUI;
@@ -75,7 +77,7 @@ public sealed partial class FloatingToastWindow : WindowEx
 
     private void ApplyExtendedStyles()
     {
-        var hwnd = this.GetHWND();
+        var hwnd = this.GetWindowHandle();
         var exStyle = NativeMethods.GetWindowLongPtr(hwnd, NativeMethods.GWL_EXSTYLE).ToInt64();
         exStyle |= NativeMethods.WS_EX_NOACTIVATE | NativeMethods.WS_EX_TOPMOST | NativeMethods.WS_EX_TOOLWINDOW;
         NativeMethods.SetWindowLongPtr(hwnd, NativeMethods.GWL_EXSTYLE, new IntPtr(exStyle));
@@ -93,7 +95,7 @@ public sealed partial class FloatingToastWindow : WindowEx
             return;
         }
 
-        var dpi = NativeMethods.GetDpiForWindow(this.GetHWND());
+        var dpi = NativeMethods.GetDpiForWindow(this.GetWindowHandle());
         var scale = dpi == 0 ? 1.0 : dpi / 96.0;
         var width = (int)(LogicalWidth * scale);
         var margin = (int)(LogicalMargin * scale);
@@ -105,9 +107,9 @@ public sealed partial class FloatingToastWindow : WindowEx
         AppWindow.Move(new PointInt32(x, y));
     }
 
-    private void OnRootPointerEntered(object sender, Microsoft.UI.Xaml.Input.PointerEventArgs e) =>
+    private void OnRootPointerEntered(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e) =>
         _dismissTimer.Stop();
 
-    private void OnRootPointerExited(object sender, Microsoft.UI.Xaml.Input.PointerEventArgs e) =>
+    private void OnRootPointerExited(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e) =>
         _dismissTimer.Start();
 }
