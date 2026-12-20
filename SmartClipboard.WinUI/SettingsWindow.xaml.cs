@@ -4,9 +4,16 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using SmartClipboard.Core;
+using SmartClipboard.Core.Html;
+using SmartClipboard.Core.Migration;
+using SmartClipboard.Core.Packs;
+using SmartClipboard.Core.Templates;
 using SmartClipboard.WinUI.Controls;
+using SmartClipboard.WinUI.Dialogs;
 using SmartClipboard.WinUI.Services;
 using Windows.Graphics;
+using Windows.Storage;
+using Windows.Storage.Pickers;
 using WinUIEx;
 
 namespace SmartClipboard.WinUI;
@@ -24,6 +31,8 @@ public sealed partial class SettingsWindow : WindowEx
     private readonly SettingsStore _store;
     private readonly GlobalHotkeyService _hotkeys;
     private readonly StartupTaskService _startup;
+    private readonly ITemplateRepository _repository;
+    private readonly TemplatePackService _packService;
     private AppSettings _settings;
     private bool _loading;
 
@@ -49,6 +58,8 @@ public sealed partial class SettingsWindow : WindowEx
         _store = services.GetRequiredService<SettingsStore>();
         _hotkeys = services.GetRequiredService<GlobalHotkeyService>();
         _startup = services.GetRequiredService<StartupTaskService>();
+        _repository = services.GetRequiredService<ITemplateRepository>();
+        _packService = new TemplatePackService(_repository, services.GetRequiredService<HtmlSanitizationService>());
         _settings = _store.Load();
 
         Title = "SmartClipboard Settings";
@@ -69,10 +80,9 @@ public sealed partial class SettingsWindow : WindowEx
         PreservationToggle.Toggled += OnPreservationToggled;
         RestoreDelayBox.ValueChanged += OnRestoreDelayChanged;
 
-        // Data/Migration entry points are placeholders until storage-migration-and-sharing lands.
-        ExportButton.Click += (_, _) => { /* TODO: template pack export (storage-migration-and-sharing) */ };
-        ImportButton.Click += (_, _) => { /* TODO: template pack import (storage-migration-and-sharing) */ };
-        MigrateButton.Click += (_, _) => { /* TODO: legacy WPF migration (storage-migration-and-sharing) */ };
+        ExportButton.Click += OnExportClick;
+        ImportButton.Click += OnImportClick;
+        MigrateButton.Click += OnMigrateClick;
     }
 
     private void PopulateAnchorModes()
@@ -192,5 +202,195 @@ public sealed partial class SettingsWindow : WindowEx
     {
         ErrorBanner.Message = message;
         ErrorBanner.IsOpen = true;
+    }
+
+    private void ShowStatus(string message)
+    {
+        StatusBanner.Message = message;
+        StatusBanner.IsOpen = true;
+    }
+
+    private XamlRoot? DialogRoot => (Content as FrameworkElement)?.XamlRoot;
+
+    /// <summary>
+    /// Export flow: filter dialog (All / By Tag / Selection), save picker, then
+    /// a versioned <c>.sctemplates.json</c> write through <see cref="TemplatePackService"/>.
+    /// </summary>
+    private async void OnExportClick(object sender, RoutedEventArgs e)
+    {
+        ErrorBanner.IsOpen = false;
+        StatusBanner.IsOpen = false;
+
+        var summaries = await _repository.GetSummariesAsync();
+        if (summaries.Count == 0)
+        {
+            ShowError("There are no templates to export yet.");
+            return;
+        }
+
+        var filterDialog = new ExportPackDialog(summaries) { XamlRoot = DialogRoot };
+        if (await filterDialog.ShowAsync() != ContentDialogResult.Primary || filterDialog.Filter is null)
+        {
+            return;
+        }
+
+        var picker = new FileSavePicker
+        {
+            SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
+            SuggestedFileName = "templates.sctemplates",
+        };
+        WinRT.Interop.InitializeWithWindow.Initialize(picker, this.GetWindowHandle());
+        picker.FileTypeChoices.Add("SmartClipboard template pack", new List<string> { ".json" });
+
+        var file = await picker.PickSaveFileAsync();
+        if (file is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await _packService.ExportAsync(file.Path, filterDialog.Filter);
+            ShowStatus($"Template pack exported to {file.Path}");
+        }
+        catch (Exception ex)
+        {
+            ShowError($"Export failed: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Import flow: open picker, parse/validate the pack (clear error dialog on
+    /// malformed or unsupported files), preview checklist + duplicate policy
+    /// dialog, then a single transactional import.
+    /// </summary>
+    private async void OnImportClick(object sender, RoutedEventArgs e)
+    {
+        ErrorBanner.IsOpen = false;
+        StatusBanner.IsOpen = false;
+
+        var picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.DocumentsLibrary };
+        WinRT.Interop.InitializeWithWindow.Initialize(picker, this.GetWindowHandle());
+        picker.FileTypeFilter.Add(".json");
+
+        var file = await picker.PickSingleFileAsync();
+        if (file is null)
+        {
+            return;
+        }
+
+        TemplatePack pack;
+        try
+        {
+            pack = _packService.Load(file.Path);
+        }
+        catch (TemplatePackException ex)
+        {
+            await ShowMessageDialogAsync("Import template pack", ex.Message);
+            return;
+        }
+        catch (Exception ex)
+        {
+            await ShowMessageDialogAsync("Import template pack", $"The file could not be read: {ex.Message}");
+            return;
+        }
+
+        var importDialog = new ImportPackDialog(pack) { XamlRoot = DialogRoot };
+        if (await importDialog.ShowAsync() != ContentDialogResult.Primary)
+        {
+            return;
+        }
+
+        try
+        {
+            var result = await _packService.ImportAsync(pack, importDialog.Policy, importDialog.SelectedIds);
+            ShowStatus($"Imported {result.Imported} template(s), skipped {result.Skipped}.");
+        }
+        catch (Exception ex)
+        {
+            ShowError($"Import failed: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Legacy migration flow: pick an <c>EnhancedClipboardWPF</c>
+    /// <c>ClipboardItems.json</c>, convert it through <see cref="LegacyWpfMigrator"/>,
+    /// persist the templates, and show the imported/skipped summary.
+    /// </summary>
+    private async void OnMigrateClick(object sender, RoutedEventArgs e)
+    {
+        ErrorBanner.IsOpen = false;
+        StatusBanner.IsOpen = false;
+
+        var picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.DocumentsLibrary };
+        WinRT.Interop.InitializeWithWindow.Initialize(picker, this.GetWindowHandle());
+        picker.FileTypeFilter.Add(".json");
+
+        var file = await picker.PickSingleFileAsync();
+        if (file is null)
+        {
+            return;
+        }
+
+        IReadOnlyList<TemplateRecord> templates;
+        LegacyMigrationReport report;
+        try
+        {
+            (templates, report) = new LegacyWpfMigrator().MigrateFile(file.Path);
+        }
+        catch (LegacyMigrationException ex)
+        {
+            await ShowMessageDialogAsync("Import legacy ClipboardItems.json", ex.Message);
+            return;
+        }
+        catch (Exception ex)
+        {
+            await ShowMessageDialogAsync("Import legacy ClipboardItems.json", $"The file could not be read: {ex.Message}");
+            return;
+        }
+
+        try
+        {
+            await _repository.UpsertManyAsync(templates);
+        }
+        catch (Exception ex)
+        {
+            ShowError($"Migration failed: {ex.Message}");
+            return;
+        }
+
+        var summary = $"Imported {report.Imported} template(s), skipped {report.Skipped}.";
+        if (report.InlinedImages > 0)
+        {
+            summary += $"\n{report.InlinedImages} local image(s) embedded as base64.";
+        }
+
+        if (report.MissingImages > 0)
+        {
+            summary += $"\n{report.MissingImages} local image(s) could not be read and were left as-is.";
+        }
+
+        foreach (var warning in report.Warnings)
+        {
+            summary += $"\n{warning}";
+        }
+
+        await ShowMessageDialogAsync("Import legacy ClipboardItems.json", summary);
+        if (report.Imported > 0)
+        {
+            ShowStatus($"Imported {report.Imported} template(s) from the legacy WPF file.");
+        }
+    }
+
+    private async Task ShowMessageDialogAsync(string title, string message)
+    {
+        var dialog = new ContentDialog
+        {
+            Title = title,
+            Content = message,
+            CloseButtonText = "OK",
+            XamlRoot = DialogRoot,
+        };
+        await dialog.ShowAsync();
     }
 }

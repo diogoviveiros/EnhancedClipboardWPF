@@ -27,6 +27,11 @@
                     Margin="0,0,0,8"
                     IsOpen="False"
                     Severity="Error" />
+                <InfoBar
+                    x:Name="StatusBanner"
+                    Margin="0,0,0,8"
+                    IsOpen="False"
+                    Severity="Success" />
 
                 <TextBlock Style="{ThemeResource SubtitleTextBlockStyle}" Text="General" />
                 <settings:SettingsCard Description="Launch SmartClipboard with highest privileges when you sign in (Windows Task Scheduler, no UAC prompt).">
@@ -89,11 +94,11 @@
                         <Button x:Name="ImportButton" Content="Import…" />
                     </StackPanel>
                 </settings:SettingsCard>
-                <settings:SettingsCard Description="Import templates from the legacy EnhancedClipboardWPF prototype.">
+                <settings:SettingsCard Description="Import templates from the legacy EnhancedClipboardWPF ClipboardItems.json prototype.">
                     <settings:SettingsCard.Header>
-                        <FontIcon Glyph="&#xE8B7;" />
+                        Import legacy WPF ClipboardItems.json
                     </settings:SettingsCard.Header>
-                    <Button x:Name="MigrateButton" Content="Migrate…" />
+                    <Button x:Name="MigrateButton" Content="Import…" />
                 </settings:SettingsCard>
             </StackPanel>
         </ScrollViewer>

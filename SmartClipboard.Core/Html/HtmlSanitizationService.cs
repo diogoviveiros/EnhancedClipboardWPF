@@ -7,7 +7,8 @@ namespace SmartClipboard.Core.Html;
 /// <c>object</c>, <c>embed</c>, inline <c>on*</c> handlers, <c>javascript:</c>
 /// URLs) from HTML while preserving rich Outlook/Teams/Word formatting:
 /// tables, lists, inline CSS styles, https/mailto links, and
-/// <c>data:image/*</c> inline images. Editor chip attributes
+/// <c>data:image/*</c> inline images (raster base64 only; SVG data URIs are
+/// rejected because they can embed scripts). Editor chip attributes
 /// (<c>data-sc-var</c>, <c>data-sc-macro</c>, …) survive via data-attribute
 /// passthrough so Edit HTML Source round-trips never destroy Variable Chips.
 /// </summary>
@@ -41,12 +42,13 @@ public sealed class HtmlSanitizationService
         sanitizer.AllowedSchemes.Add("mailto");
         sanitizer.AllowedSchemes.Add("data");
 
-        // data: is allowed for images only — data:text/html or data:script
-        // payloads stay blocked even though the scheme itself is listed.
+        // data: is allowed for raster base64 images only. SVG data URIs can
+        // carry embedded <script> and data:text/html payloads are outright
+        // dangerous, so anything outside the raster allow-list is dropped.
         sanitizer.FilterUrl += (_, args) =>
         {
             if (args.OriginalUrl.StartsWith("data:", StringComparison.OrdinalIgnoreCase)
-                && !args.OriginalUrl.StartsWith("data:image/", StringComparison.OrdinalIgnoreCase))
+                && !AllowedDataImagePrefixes.Any(p => args.OriginalUrl.StartsWith(p, StringComparison.OrdinalIgnoreCase)))
             {
                 args.SanitizedUrl = null;
             }
@@ -54,4 +56,12 @@ public sealed class HtmlSanitizationService
 
         return sanitizer;
     }
+
+    private static readonly string[] AllowedDataImagePrefixes =
+    {
+        "data:image/png;base64,",
+        "data:image/jpeg;base64,",
+        "data:image/gif;base64,",
+        "data:image/webp;base64,",
+    };
 }

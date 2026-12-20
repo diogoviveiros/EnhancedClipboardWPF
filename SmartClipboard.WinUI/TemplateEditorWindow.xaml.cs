@@ -58,7 +58,7 @@ public sealed partial class TemplateEditorWindow : WindowEx
     public static async Task EditTemplateAsync(IServiceProvider services, string templateId)
     {
         var repository = services.GetRequiredService<ITemplateRepository>();
-        var record = await repository.GetAsync(templateId);
+        var record = await repository.GetByIdAsync(templateId);
         if (record is null)
         {
             return;
