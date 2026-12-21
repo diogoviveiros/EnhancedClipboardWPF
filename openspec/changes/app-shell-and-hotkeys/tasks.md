@@ -19,7 +19,7 @@
 ## 4. Global Hotkeys & Custom Acrylic Floating Toasts
 
 - [ ] 4.1 Implement `GlobalHotkeyService` over a hidden Win32 `HWND_MESSAGE` window using `RegisterHotKey` (`MOD_NOREPEAT`) / `UnregisterHotKey`, returning structured `Success` / `Conflict` / `Invalid` results and supporting live rebinding; verify default hotkeys fire events and intentionally conflicting hotkeys return `Conflict` without crashing.
-- [ ] 4.2 Implement `FloatingToastWindow` and `FloatingToastService` using `WindowEx` with `DesktopAcrylicBackdrop`, `WS_EX_NOACTIVATE | WS_EX_TOPMOST | WS_EX_TOOLWINDOW`, active-monitor bottom-right positioning, ~4 s auto-dismiss with pointer-hover pause, and clickable action buttons (**Edit**, **Undo**, **Open Settings**); verify triggering a toast while typing in Notepad never steals focus and action buttons execute and dismiss.
+- [x] 4.2 Implement `FloatingToastWindow` and `FloatingToastService` using `WindowEx` with `DesktopAcrylicBackdrop`, `WS_EX_NOACTIVATE | WS_EX_TOPMOST | WS_EX_TOOLWINDOW`, active-monitor bottom-right positioning, ~4 s auto-dismiss with pointer-hover pause, and clickable action buttons (**Edit**, **Undo**, **Open Settings**); verify triggering a toast while typing in Notepad never steals focus and action buttons execute and dismiss.
 
 ## 5. Mica Settings Window & System Theme Sync
 
