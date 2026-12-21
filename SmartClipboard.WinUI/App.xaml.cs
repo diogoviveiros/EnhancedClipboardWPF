@@ -66,7 +66,10 @@ public partial class App : Application
         services.AddSingleton<GlobalHotkeyService>();
         services.AddSingleton<FloatingToastService>();
         services.AddSingleton<CaretPositioningService>();
-        services.AddSingleton<IPasteExecutor, ClipboardPasteExecutor>();
+        services.AddSingleton<IWin32InputService, Win32InputService>();
+        services.AddSingleton<IClipboardSnapshotService, ClipboardSnapshotService>();
+        services.AddSingleton<QuickCaptureService>();
+        services.AddSingleton<IPasteExecutor, AutoPasteService>();
         return services.BuildServiceProvider();
     }
 
@@ -104,7 +107,7 @@ public partial class App : Application
                 TogglePicker();
                 break;
             case HotkeyAction.QuickCapture:
-                // TODO: Quick-Capture pipeline arrives with quick-capture-and-clipboard.
+                _ = Services.GetRequiredService<QuickCaptureService>().CaptureAsync();
                 break;
         }
     }
