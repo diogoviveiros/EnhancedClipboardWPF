@@ -104,6 +104,36 @@ public class SqliteTemplateRepositoryTests : TempDirectoryTestBase
     }
 
     [Fact]
+    public async Task GetSummariesCarriesVariableCount()
+    {
+        var repository = CreateRepository();
+        await repository.InitializeAsync();
+
+        await repository.UpsertAsync(new TemplateRecord
+        {
+            Title = "Two vars",
+            Variables =
+            {
+                new VariableDefinition { Name = "Customer Name" },
+                new VariableDefinition { Name = "Timezone" },
+            },
+        });
+        await repository.UpsertAsync(new TemplateRecord { Title = "No vars" });
+        await repository.UpsertAsync(new TemplateRecord
+        {
+            Title = "Vars disabled",
+            EnableVariables = false,
+            Variables = { new VariableDefinition { Name = "Ignored" } },
+        });
+
+        var summaries = await repository.GetSummariesAsync();
+
+        Assert.Equal(2, summaries.Single(s => s.Title == "Two vars").VariableCount);
+        Assert.Equal(0, summaries.Single(s => s.Title == "No vars").VariableCount);
+        Assert.Equal(0, summaries.Single(s => s.Title == "Vars disabled").VariableCount);
+    }
+
+    [Fact]
     public async Task GetMissingTemplateReturnsNull()
     {
         var repository = CreateRepository();

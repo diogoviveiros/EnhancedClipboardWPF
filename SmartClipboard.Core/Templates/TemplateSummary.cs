@@ -16,6 +16,9 @@ public sealed class TemplateSummary
 
     public bool EnableVariables { get; set; }
 
+    /// <summary>Number of persisted variable definitions; drives the card's variable-count badge.</summary>
+    public int VariableCount { get; set; }
+
     public string PlainTextPreview { get; set; } = "";
 
     public bool IsPinned { get; set; }

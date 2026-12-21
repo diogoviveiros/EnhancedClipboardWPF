@@ -53,6 +53,7 @@ public partial class App : Application
         InitializeTrayIcon();
         _instanceGuard.OnActivationFromSecondInstance(TogglePicker);
         RegisterStartupHotkeys();
+        TemplatePickerWindow.PreWarm(Services);
     }
 
     private static IServiceProvider ConfigureServices()
@@ -64,6 +65,8 @@ public partial class App : Application
         services.AddSingleton<StartupTaskService>();
         services.AddSingleton<GlobalHotkeyService>();
         services.AddSingleton<FloatingToastService>();
+        services.AddSingleton<CaretPositioningService>();
+        services.AddSingleton<IPasteExecutor, ClipboardPasteExecutor>();
         return services.BuildServiceProvider();
     }
 
@@ -134,8 +137,8 @@ public partial class App : Application
 
     private void TogglePicker()
     {
-        // TODO: Template Picker flyout arrives with template-picker-flyout;
-        // second-instance activation and tray left-click both route here.
+        // Tray left-click, second-instance activation, and Win + Alt + V all route here.
+        TemplatePickerWindow.Toggle(Services);
     }
 
     private void OpenSettings() => SettingsWindow.OpenOrCreate(Services);
@@ -145,6 +148,7 @@ public partial class App : Application
     {
         _hotkeys?.Dispose();
         _toasts?.CloseCurrent();
+        TemplatePickerWindow.CloseIfOpen();
         SettingsWindow.CloseIfOpen();
         TemplateEditorWindow.CloseIfOpen();
         _trayIcon?.Dispose();

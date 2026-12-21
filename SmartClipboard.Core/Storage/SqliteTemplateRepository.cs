@@ -161,10 +161,11 @@ public sealed class SqliteTemplateRepository : ITemplateRepository
         await using var connection = await OpenConnectionAsync(cancellationToken);
         await using var command = connection.CreateCommand();
         // Deliberately excludes html_body/plain_text_body so listing stays fast
-        // even with multi-hundred-kilobyte base64 signatures stored.
+        // even with multi-hundred-kilobyte base64 signatures stored. The small
+        // variables JSON is read only to count definitions for the card badge.
         command.CommandText = """
             SELECT id, title, tags, paste_mode, enable_variables,
-                   plain_text_preview, is_pinned, sort_order, updated_utc
+                   plain_text_preview, is_pinned, sort_order, updated_utc, variables
             FROM templates
             WHERE is_deleted = 0
             ORDER BY is_pinned DESC, sort_order ASC, updated_utc DESC;
@@ -185,6 +186,7 @@ public sealed class SqliteTemplateRepository : ITemplateRepository
                 IsPinned = reader.GetInt64(6) != 0,
                 SortOrder = (int)reader.GetInt64(7),
                 UpdatedUtc = DateTimeOffset.Parse(reader.GetString(8)),
+                VariableCount = reader.GetInt64(4) != 0 ? DeserializeVariables(reader.GetString(9)).Count : 0,
             });
         }
 
@@ -347,8 +349,7 @@ public sealed class SqliteTemplateRepository : ITemplateRepository
         PlainTextPreview = reader.GetString(reader.GetOrdinal("plain_text_preview")),
         PlainTextBody = reader.GetString(reader.GetOrdinal("plain_text_body")),
         HtmlBody = reader.GetString(reader.GetOrdinal("html_body")),
-        Variables = JsonSerializer.Deserialize<List<VariableDefinition>>(
-            reader.GetString(reader.GetOrdinal("variables")), JsonOptions) ?? new(),
+        Variables = DeserializeVariables(reader.GetString(reader.GetOrdinal("variables"))),
         IsPinned = reader.GetInt64(reader.GetOrdinal("is_pinned")) != 0,
         SortOrder = (int)reader.GetInt64(reader.GetOrdinal("sort_order")),
         CreatedUtc = DateTimeOffset.Parse(reader.GetString(reader.GetOrdinal("created_utc"))),
@@ -357,6 +358,9 @@ public sealed class SqliteTemplateRepository : ITemplateRepository
 
     private static List<string> DeserializeList(string json) =>
         JsonSerializer.Deserialize<List<string>>(json) ?? new();
+
+    private static List<VariableDefinition> DeserializeVariables(string json) =>
+        JsonSerializer.Deserialize<List<VariableDefinition>>(json, JsonOptions) ?? new();
 
     private static PasteMode ParsePasteMode(string value) =>
         Enum.TryParse<PasteMode>(value, out var mode) ? mode : PasteMode.RichTextHtml;

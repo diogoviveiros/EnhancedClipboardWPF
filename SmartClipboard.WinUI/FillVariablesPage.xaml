@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="SmartClipboard.WinUI.FillVariablesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Padding="12,0,12,10" RowSpacing="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,8,0,0" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Button x:Name="BackButton" Content="&#x2190; Back" HorizontalAlignment="Left" />
+            <TextBlock
+                x:Name="PageTitle"
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                Style="{ThemeResource BodyStrongTextBlockStyle}"
+                TextTrimming="CharacterEllipsis"
+                MaxLines="1" />
+        </Grid>
+
+        <ScrollViewer Grid.Row="1">
+            <StackPanel x:Name="FieldsPanel" Spacing="10" />
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="2" Spacing="8">
+            <!-- Native plain-text live preview: no WebView2, updates per keystroke. -->
+            <Expander
+                x:Name="PreviewExpander"
+                HorizontalAlignment="Stretch"
+                Header="Live preview"
+                Expanded="OnPreviewExpanded">
+                <RichTextBlock
+                    x:Name="PreviewBox"
+                    MaxHeight="160"
+                    TextWrapping="Wrap" />
+            </Expander>
+            <Button
+                x:Name="PasteButton"
+                HorizontalAlignment="Stretch"
+                Style="{ThemeResource AccentButtonStyle}"
+                Content="Paste"
+                Click="OnPasteClick" />
+        </StackPanel>
+    </Grid>
+</Page>
