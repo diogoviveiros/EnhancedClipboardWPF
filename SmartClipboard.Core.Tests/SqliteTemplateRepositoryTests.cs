@@ -39,9 +39,10 @@ public class SqliteTemplateRepositoryTests : TempDirectoryTestBase
                 new VariableDefinition
                 {
                     Name = "Name",
+                    Label = "Your name",
                     DefaultValue = "there",
                     FieldType = VariableFieldType.SingleLine,
-                    Required = true,
+                    IsRequired = true,
                 },
             },
         };
@@ -58,7 +59,8 @@ public class SqliteTemplateRepositoryTests : TempDirectoryTestBase
         Assert.Equal("<p>Hi <span data-sc-var=\"Name\">{{$Name}}</span>, thanks</p>", loaded.HtmlBody);
         Assert.Single(loaded.Variables);
         Assert.Equal("Name", loaded.Variables[0].Name);
-        Assert.True(loaded.Variables[0].Required);
+        Assert.Equal("Your name", loaded.Variables[0].Label);
+        Assert.True(loaded.Variables[0].IsRequired);
     }
 
     [Fact]

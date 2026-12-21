@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace SmartClipboard.Core.Templates;
 
 /// <summary>
@@ -8,6 +10,9 @@ public sealed class VariableDefinition
 {
     public string Name { get; set; } = "";
 
+    /// <summary>Display label shown in the Fill Variables View; falls back to <see cref="Name"/> when empty.</summary>
+    public string Label { get; set; } = "";
+
     public string DefaultValue { get; set; } = "";
 
     public VariableFieldType FieldType { get; set; } = VariableFieldType.SingleLine;
@@ -15,5 +20,10 @@ public sealed class VariableDefinition
     /// <summary>Options shown when <see cref="FieldType"/> is <see cref="VariableFieldType.Dropdown"/>.</summary>
     public List<string> Choices { get; set; } = new();
 
-    public bool Required { get; set; }
+    /// <summary>
+    /// When true, the Fill Variables View blocks submission until a non-whitespace
+    /// value is supplied. Stored as <c>Required</c> in SQLite rows and Template Packs.
+    /// </summary>
+    [JsonPropertyName("Required")]
+    public bool IsRequired { get; set; }
 }

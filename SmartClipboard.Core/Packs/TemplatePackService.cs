@@ -201,7 +201,7 @@ public sealed class TemplatePackService
                 DefaultValue = v.DefaultValue,
                 FieldType = v.FieldType,
                 Choices = v.Choices.ToList(),
-                Required = v.Required,
+                IsRequired = v.IsRequired,
             })
             .ToList(),
         IsPinned = source.IsPinned,

@@ -720,7 +720,7 @@ public sealed partial class TemplateEditorWindow : WindowEx
         ChipChoicesBox.Visibility = variable.FieldType == VariableFieldType.Dropdown
             ? Visibility.Visible
             : Visibility.Collapsed;
-        ChipRequiredSwitch.IsOn = variable.Required;
+        ChipRequiredSwitch.IsOn = variable.IsRequired;
         _suppressUiSync = false;
 
         // FlyoutShowOptions.Position is relative to the target element, and the
@@ -754,7 +754,7 @@ public sealed partial class TemplateEditorWindow : WindowEx
                 .Select(choice => choice.Trim())
                 .Where(choice => choice.Length > 0)
                 .ToList(),
-            Required = ChipRequiredSwitch.IsOn,
+            IsRequired = ChipRequiredSwitch.IsOn,
         };
 
         _viewModel.ApplyChipEdit(_chipOriginalName, updated);

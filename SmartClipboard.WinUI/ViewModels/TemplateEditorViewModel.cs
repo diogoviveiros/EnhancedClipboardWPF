@@ -556,7 +556,7 @@ public sealed partial class TemplateEditorViewModel : ObservableObject
             stored.DefaultValue = updated.DefaultValue;
             stored.FieldType = updated.FieldType;
             stored.Choices = updated.Choices;
-            stored.Required = updated.Required;
+            stored.IsRequired = updated.IsRequired;
         }
 
         SendCommand("updateVariableChip", new
@@ -566,7 +566,7 @@ public sealed partial class TemplateEditorViewModel : ObservableObject
             defaultValue = updated.DefaultValue,
             fieldType = FieldTypeToWire(updated.FieldType),
             choices = updated.Choices,
-            required = updated.Required,
+            required = updated.IsRequired,
         });
         MarkDirty();
     }
@@ -666,10 +666,11 @@ public sealed partial class TemplateEditorViewModel : ObservableObject
     private static VariableDefinition CloneVariable(VariableDefinition v) => new()
     {
         Name = v.Name,
+        Label = v.Label,
         DefaultValue = v.DefaultValue,
         FieldType = v.FieldType,
         Choices = new List<string>(v.Choices),
-        Required = v.Required,
+        IsRequired = v.IsRequired,
     };
 
     private static string FieldTypeToWire(VariableFieldType type) => type switch
